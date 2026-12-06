@@ -1,0 +1,191 @@
+//MAIN CLASS
+import java.util.ArrayList;
+
+class Stone {
+  public int number;
+  public String stoneColor;
+  public int size;
+  public String texture;
+  public String name;
+  
+  public Stone(int number, String stoneColor, int size, String texture, String name) {
+    this.number = number;
+    this.stoneColor = stoneColor;
+   this.size = size;
+   this.texture = texture;
+   this.name = name;
+  }
+  
+  public int getNumber() { 
+    return number;
+  }
+  public String getStoneColor() {
+    return stoneColor;
+  }
+   public int getSize() {
+    return size;
+  }
+  public String getTexture() {
+    return texture;
+  }
+  public String getName() {
+    return name;
+  }
+}
+
+
+class Star {
+  float x, y, size, speed;
+  
+  public Star(float x, float y, float s, float sp) {
+    this.x = x; 
+    this.y = y; 
+    this.size = s; 
+    this.speed = sp;
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+//STONESKETCH 
+ArrayList<Stone> stones = new ArrayList<>(100);
+ArrayList<Star> stars = new ArrayList<>(80);
+Stone selected = null;
+
+//setup: consists of general setup, load resource pack, and stars generator loop
+void setup() {
+  size(1250, 350, P3D);
+  surface.setTitle("Space Stones");
+  windowResizable(true);
+  frameRate(60);
+  
+
+  String[] dearDataLines = loadStrings("DearData5.0.md");
+  for (String e : dearDataLines) {
+    if (e.trim().length() == 0) continue;
+    String[] dataSplit = e.split(",");
+    if (dataSplit.length < 5) continue;
+    stones.add(new Stone(
+      int(dataSplit[0].trim()), dataSplit[1].trim(), int(dataSplit[2].trim()), dataSplit[3].trim(), dataSplit[4].trim()));
+  }
+  
+  for (int i = 0; i < 500; i++) {
+    stars.add(new Star(random(-width, width * 2), random(-height, height * 2), random(0.5, 5), random(0.3, 1.5)));
+  }
+}
+
+//draw: consists of general space, stars velocity loop, generating stones loop, 
+//their positions based on the rules (smoother = higher in y axis)
+void draw() {
+  pushMatrix();
+  translate(width/2 - mouseX, 0,0); 
+  background(0, 0, 0);
+
+
+  for (Star p : stars) {
+    p.x += p.speed;
+    if (p.x > width * 2) {
+      p.x = -width;
+    }
+    if(mousePressed) {
+      p.x += p.speed + 15;
+    }
+      fill(255, 255, 255);
+    noStroke();
+    ellipse(p.x, p.y, p.size, p.size);
+  }
+   
+  for (Stone s : stones) {
+      int x = (s.getNumber() -20 ) * 23;
+    float diameter = s.getSize() * 1.7;
+    int y = (500 - ((getTextureY(s.getTexture()) + myValue) * 50));
+
+float panX = width/2 - mouseX;
+selected = null;
+float screenX = x + panX;
+float screenY = y;
+
+
+// if hovered at the stone radius, it will give the info provided per position, and generate the info in a text floating at top
+
+if(dist(mouseX, mouseY, screenX, screenY) < max(diameter / 2.0, 15)) {
+  selected = s;
+}
+
+if(selected != null) {
+String info = "STONE NAME: " + selected.getName() + " stone" + " | " + " " +
+" STONE SIZE: " + selected.getSize() + "cm" + " | " + " " + " COLOR: " + 
+selected.getStoneColor() + " | " + " " + " TEXTURE: " + selected.getTexture();
+
+float tex = constrain(mouseX - 10, 10, width - 210);
+  
+  noStroke();
+  fill(255,255,255);
+  textSize(16);
+  textAlign(CENTER);
+text(info, 10 + tex,20); 
+text(info, 10 + tex,20); 
+text(info, 10 + tex,20); 
+}
+
+// + generate the rest of the ellipses stroke and color, and make them look more 3Dish
+
+    pushMatrix();
+    translate(x,y,0);
+    noFill();
+      stroke(getColorEllipse(s.getStoneColor()));
+  emissive(getColorEllipse(s.getStoneColor()));
+    sphere(diameter);
+popMatrix();
+    
+   }
+    popMatrix();
+}
+
+// depending on the value written at the deardata text, it will return the color, 
+// and will return the texture (smoother texture means higher number, so it will work fine for the equation)
+
+int myValue = int(random(-1,2));
+
+color getColorEllipse(String stoneColor) {
+  if (stoneColor.equals("dark red")) return color(139,0,0);
+  if (stoneColor.equals("white")) return color(255,255,255);
+  if (stoneColor.equals("dark green")) return color(0,100,0);
+  if (stoneColor.equals("grey")) return color(125,125,125);
+  if (stoneColor.equals("dark grey")) return color(169,169,169);
+  if (stoneColor.equals("light grey")) return color(211,211,211);
+  if (stoneColor.equals("brown")) return color(150,75,0);
+  if (stoneColor.equals("red")) return color(255,0,0);
+  if (stoneColor.equals("tan")) return color(210,180,140);
+  if (stoneColor.equals("beige")) return color(245,245,220);
+  if (stoneColor.equals("light brown")) return color(181,101,29);
+  if (stoneColor.equals("black")) return color(30,30,30);
+  if (stoneColor.equals("lime")) return color(0,255,0);
+  if (stoneColor.equals("dark orange")) return color(255,140,0);
+  if (stoneColor.equals("green")) return color(0,128,0);
+  if (stoneColor.equals("pink")) return color(255,192,203);
+  if (stoneColor.equals("gold")) return color(215,215,0);
+  if (stoneColor.equals("yellow")) return color(255,255,0);
+  if (stoneColor.equals("dark brown")) return color(101,67,33);
+  return color(0,0,0);
+}
+
+int getTextureY(String texture) {
+  if (texture.equals("smooth")) return 7;
+  if (texture.equals("round")) return 6;
+  if (texture.equals("waxy")) return 5;
+  if (texture.equals("grainy")) return 4;
+  if (texture.equals("rough")) return 3;
+  if (texture.equals("jagged")) return 2;
+  if (texture.equals("hard")) return 1;
+  return 4;
+}   
